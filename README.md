@@ -1,9 +1,12 @@
 # TikAPI Stats Checker
 
-Node.js app to crawl TikTok video statistics from a list of URLs using TikAPI.
+Node.js app to crawl TikTok video statistics from a list of URLs with flexible API provider support.
 
 ## Features
 
+- Flexible API provider switching (TikAPI or TikLiveAPI)
+- Automatic response normalization across providers
+- Failed cases exported to separate CSV
 - Read TikTok URLs from CSV file with configurable column selection
 - Fetch video stats: Views (playCount), Likes (diggCount), Comments (commentCount), Shares (shareCount)
 - Sequential processing with automatic retry on failures
@@ -23,12 +26,18 @@ npm install
 cp .env.example .env
 ```
 
-2. Add your TikAPI key to `.env`:
+2. Configure your API provider in `.env`:
 ```
-TIKAPI_KEY=your_api_key_here
+API_PROVIDER=tikapi
+TIKAPI_KEY=your_tikapi_key_here
+TIKLIVEAPI_KEY=your_tikliveapi_key_here
 ```
 
-Get your API key from: https://tikapi.io
+**Supported providers:**
+- `tikapi` - TikAPI.io (default) - Get key from: https://tikapi.io
+- `tikliveapi` - TikLiveAPI - Get key from: https://www.tikliveapi.com
+
+**Note:** Only the API key for your selected provider is required.
 
 ## Usage
 
@@ -107,6 +116,35 @@ id,tiktok_url,campaign
 - Exponential backoff between retries
 - Failed URLs are included in output with error details
 - Processing continues even if individual URLs fail
+
+## Switching API Providers
+
+To switch between API providers, update `API_PROVIDER` in `.env`:
+
+**Using TikAPI (default):**
+```
+API_PROVIDER=tikapi
+TIKAPI_KEY=your_key_here
+```
+
+**Using TikLiveAPI:**
+```
+API_PROVIDER=tikliveapi
+TIKLIVEAPI_KEY=your_key_here
+```
+
+Both providers return normalized output with the same structure:
+- `playCount` - Video views
+- `diggCount` - Likes
+- `commentCount` - Comments
+- `shareCount` - Shares
+
+## Failed Cases Output
+
+When URLs fail to process, a separate CSV file is automatically created:
+- Filename: `{output}_failed.csv`
+- Contains: URL, error message, timestamp
+- Only created when failures occur
 
 ## License
 
