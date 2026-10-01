@@ -62,21 +62,47 @@ export class OutputFormatter {
   }
 
   static async saveToFile(results, outputPath) {
-    const summary = {
-      generatedAt: new Date().toISOString(),
-      totalURLs: results.length,
-      successful: results.filter(r => r.success).length,
-      failed: results.filter(r => !r.success).length,
-      results: results
-    };
-
     const dir = path.dirname(outputPath);
     if (!fs.existsSync(dir)) {
       fs.mkdirSync(dir, { recursive: true });
     }
 
-    // Save main results
-    fs.writeFileSync(outputPath, JSON.stringify(summary, null, 2));
+    // Full CSV format with all results
+    const headers = ['URL', 'Video ID', 'View Count', 'Like Count', 'Comment Count', 'Share Count', 'Retrieve Time', 'Status', 'Error'];
+    const rows = results.map(result => {
+      if (result.success) {
+        return [
+          result.url,
+          result.videoId,
+          result.stats.playCount,
+          result.stats.diggCount,
+          result.stats.commentCount,
+          result.stats.shareCount,
+          result.retrieveTime,
+          'Success',
+          ''
+        ];
+      } else {
+        return [
+          result.url,
+          '',
+          '',
+          '',
+          '',
+          '',
+          result.retrieveTime,
+          'Failed',
+          result.error
+        ];
+      }
+    });
+
+    const csvContent = [
+      headers.join(','),
+      ...rows.map(row => row.map(cell => `"${cell}"`).join(','))
+    ].join('\n');
+
+    fs.writeFileSync(outputPath, csvContent, 'utf8');
     Logger.success(`Results saved to: ${outputPath}`);
 
     // Save failed cases CSV if any failures
