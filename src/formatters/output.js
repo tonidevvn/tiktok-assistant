@@ -29,53 +29,60 @@ export class OutputFormatter {
     console.log('\n' + '='.repeat(60) + '\n');
   }
 
+  static async saveFailedToCSV(results, outputPath) {
+    const failed = results.filter(r => !r.success);
+
+    if (failed.length === 0) {
+      return null; // No failed cases
+    }
+
+    // Generate CSV content
+    const headers = ['url', 'error', 'retrieveTime'];
+    const rows = failed.map(result => [
+      result.url,
+      result.error ? `"${result.error.replace(/"/g, '""')}"` : '',
+      result.retrieveTime
+    ]);
+
+    const csvContent = [
+      headers.join(','),
+      ...rows.map(row => row.join(','))
+    ].join('\n');
+
+    // Determine failed CSV path
+    const ext = path.extname(outputPath);
+    const basename = path.basename(outputPath, ext);
+    const dirname = path.dirname(outputPath);
+    const failedPath = path.join(dirname, `${basename}_failed.csv`);
+
+    // Write file
+    fs.writeFileSync(failedPath, csvContent, 'utf-8');
+
+    return failedPath;
+  }
+
   static async saveToFile(results, outputPath) {
-    try {
-      const dir = path.dirname(outputPath);
-      if (!fs.existsSync(dir)) {
-        fs.mkdirSync(dir, { recursive: true });
-      }
+    const summary = {
+      generatedAt: new Date().toISOString(),
+      totalURLs: results.length,
+      successful: results.filter(r => r.success).length,
+      failed: results.filter(r => !r.success).length,
+      results: results
+    };
 
-      // CSV format
-      const headers = ['URL', 'Video ID', 'View Count', 'Like Count', 'Comment Count', 'Share Count', 'Retrieve Time', 'Status', 'Error'];
-      const rows = results.map(result => {
-        if (result.success) {
-          return [
-            result.url,
-            result.videoId,
-            result.stats.playCount,
-            result.stats.diggCount,
-            result.stats.commentCount,
-            result.stats.shareCount,
-            result.retrieveTime,
-            'Success',
-            ''
-          ];
-        } else {
-          return [
-            result.url,
-            '',
-            '',
-            '',
-            '',
-            '',
-            result.retrieveTime,
-            'Failed',
-            result.error
-          ];
-        }
-      });
+    const dir = path.dirname(outputPath);
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
 
-      const csvContent = [
-        headers.join(','),
-        ...rows.map(row => row.map(cell => `"${cell}"`).join(','))
-      ].join('\n');
+    // Save main results
+    fs.writeFileSync(outputPath, JSON.stringify(summary, null, 2));
+    Logger.success(`Results saved to: ${outputPath}`);
 
-      fs.writeFileSync(outputPath, csvContent, 'utf8');
-      Logger.success(`Results saved to: ${outputPath}`);
-    } catch (error) {
-      Logger.error(`Failed to save file: ${error.message}`);
-      throw error;
+    // Save failed cases CSV if any failures
+    const failedPath = await this.saveFailedToCSV(results, outputPath);
+    if (failedPath) {
+      Logger.warn(`Failed cases saved to: ${failedPath}`);
     }
   }
 }
