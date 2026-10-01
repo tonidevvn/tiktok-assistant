@@ -1,8 +1,9 @@
 import { Logger } from '../utils/logger.js';
+import { BaseClient } from './base-client.js';
 
-export class TikAPIClient {
+export class TikAPIAdapter extends BaseClient {
   constructor(apiKey) {
-    this.apiKey = apiKey;
+    super(apiKey);
     this.baseURL = 'https://api.tikapi.io/public/video';
   }
 
