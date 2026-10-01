@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:www.tikapi.io)",
+      "Bash(npm install *)",
+      "Bash(grep -v \"^$\" .env)",
+      "Bash(curl *)",
+      "Bash(node *)",
+      "Bash(npm list *)",
+      "Bash(npm uninstall *)",
+      "WebFetch(domain:www.tikliveapi.com)",
+      "WebSearch",
+      "Bash(git init *)"
+    ]
+  }
+}
