@@ -3,7 +3,7 @@
 import { Command } from 'commander';
 import dotenv from 'dotenv';
 import path from 'path';
-import { TikAPIClient } from './api/tikapi.js';
+import { ClientFactory } from './api/client-factory.js';
 import { CSVParser } from './parsers/csv.js';
 import { OutputFormatter } from './formatters/output.js';
 import { Logger } from './utils/logger.js';
@@ -21,13 +21,6 @@ program
   .option('-o, --output <file>', 'Output CSV file path', 'output/results.csv')
   .action(async (options) => {
     try {
-      // Validate API key
-      if (!process.env.TIKAPI_KEY) {
-        Logger.error('TIKAPI_KEY not found in environment variables');
-        Logger.info('Create a .env file with: TIKAPI_KEY=your_api_key_here');
-        process.exit(1);
-      }
-
       // Generate timestamped output filename
       const timestamp = new Date().toISOString().replace(/[:.]/g, '-').replace('T', '_').slice(0, 19);
       const ext = path.extname(options.output);
@@ -53,7 +46,7 @@ program
       }
 
       // Initialize API client
-      const client = new TikAPIClient(process.env.TIKAPI_KEY);
+      const client = ClientFactory.create();
 
       // Process URLs sequentially
       const results = [];
