@@ -32,10 +32,9 @@ program
         const dirname = path.dirname(options.output);
         timestampedOutput = path.join(dirname, `${basename}_${timestamp}${ext}`);
       } else {
-        // Generate from input filename
+        // Generate from input filename in output folder
         const inputBasename = path.basename(options.input, path.extname(options.input));
-        const inputDir = path.dirname(options.input);
-        timestampedOutput = path.join(inputDir, `${inputBasename}-updated-${timestamp}.csv`);
+        timestampedOutput = path.join('output', `${inputBasename}-updated-${timestamp}.csv`);
       }
 
       Logger.info('Starting TikAPI Stats Crawler');
