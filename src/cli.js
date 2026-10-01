@@ -18,15 +18,25 @@ program
   .version('1.0.0')
   .requiredOption('-i, --input <file>', 'Input CSV file path')
   .option('-c, --column <name>', 'CSV column name containing URLs', 'url')
-  .option('-o, --output <file>', 'Output CSV file path', 'output/results.csv')
+  .option('-o, --output <file>', 'Output CSV file path (default: {input-basename}-updated-{timestamp}.csv)')
   .action(async (options) => {
     try {
-      // Generate timestamped output filename
+      // Generate output filename
       const timestamp = new Date().toISOString().replace(/[:.]/g, '-').replace('T', '_').slice(0, 19);
-      const ext = path.extname(options.output);
-      const basename = path.basename(options.output, ext);
-      const dirname = path.dirname(options.output);
-      const timestampedOutput = path.join(dirname, `${basename}_${timestamp}${ext}`);
+
+      let timestampedOutput;
+      if (options.output) {
+        // User specified output path
+        const ext = path.extname(options.output);
+        const basename = path.basename(options.output, ext);
+        const dirname = path.dirname(options.output);
+        timestampedOutput = path.join(dirname, `${basename}_${timestamp}${ext}`);
+      } else {
+        // Generate from input filename
+        const inputBasename = path.basename(options.input, path.extname(options.input));
+        const inputDir = path.dirname(options.input);
+        timestampedOutput = path.join(inputDir, `${inputBasename}-updated-${timestamp}.csv`);
+      }
 
       Logger.info('Starting TikAPI Stats Crawler');
       Logger.info(`Input file: ${options.input}`);
