@@ -106,10 +106,10 @@ program
 
         allResults.push(...batchResults);
 
-        // Save batch file if multiple batches
+        // Save batch file if multiple batches (no failed CSV for batches)
         if (needsBatching) {
           const batchOutput = path.join('output', `${inputBasename}-batch-${batchNumber}-${timestamp}.csv`);
-          await OutputFormatter.saveToFile(batchResults, batchOutput);
+          await OutputFormatter.saveToFile(batchResults, batchOutput, false);
           Logger.info(`Batch ${batchNumber} saved`);
           console.log('');
         }

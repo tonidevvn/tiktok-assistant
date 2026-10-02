@@ -61,7 +61,7 @@ export class OutputFormatter {
     return failedPath;
   }
 
-  static async saveToFile(results, outputPath) {
+  static async saveToFile(results, outputPath, includeFailedCSV = true) {
     const dir = path.dirname(outputPath);
     if (!fs.existsSync(dir)) {
       fs.mkdirSync(dir, { recursive: true });
@@ -105,10 +105,12 @@ export class OutputFormatter {
     fs.writeFileSync(outputPath, csvContent, 'utf8');
     Logger.success(`Results saved to: ${outputPath}`);
 
-    // Save failed cases CSV if any failures
-    const failedPath = await this.saveFailedToCSV(results, outputPath);
-    if (failedPath) {
-      Logger.warn(`Failed cases saved to: ${failedPath}`);
+    // Save failed cases CSV if requested and any failures exist
+    if (includeFailedCSV) {
+      const failedPath = await this.saveFailedToCSV(results, outputPath);
+      if (failedPath) {
+        Logger.warn(`Failed cases saved to: ${failedPath}`);
+      }
     }
   }
 }
