@@ -57,32 +57,76 @@ program
       // Initialize API client
       const client = ClientFactory.create();
 
-      // Process URLs sequentially with rate limiting
-      // Rate limit: 200 requests/min = 300ms minimum, using 350ms to be safe
-      const DELAY_MS = 350;
-      const results = [];
+      // Batch processing for safety (100 URLs per batch)
+      const BATCH_SIZE = 100;
+      const DELAY_MS = 350; // Rate limit: 200 req/min
+      const batches = [];
+      for (let i = 0; i < urls.length; i += BATCH_SIZE) {
+        batches.push(urls.slice(i, i + BATCH_SIZE));
+      }
 
-      for (let i = 0; i < urls.length; i++) {
-        Logger.progress(i + 1, urls.length, urls[i]);
-        const result = await client.getVideoStats(urls[i]);
-        results.push(result);
-
-        if (result.success) {
-          Logger.success(`Views: ${result.stats.playCount.toLocaleString()}`);
-        } else {
-          Logger.error(`Failed: ${result.error}`);
-        }
+      const needsBatching = urls.length > BATCH_SIZE;
+      if (needsBatching) {
+        Logger.info(`Large dataset detected. Splitting into ${batches.length} batches of ${BATCH_SIZE} URLs each`);
         console.log('');
+      }
 
-        // Delay between requests (except last one)
-        if (i < urls.length - 1) {
-          await new Promise(resolve => setTimeout(resolve, DELAY_MS));
+      // Process each batch
+      const allResults = [];
+      const inputBasename = path.basename(options.input, path.extname(options.input));
+
+      for (let batchIndex = 0; batchIndex < batches.length; batchIndex++) {
+        const batch = batches[batchIndex];
+        const batchNumber = batchIndex + 1;
+
+        if (needsBatching) {
+          Logger.info(`Processing Batch ${batchNumber}/${batches.length} (${batch.length} URLs)`);
+          console.log('');
+        }
+
+        const batchResults = [];
+        for (let i = 0; i < batch.length; i++) {
+          const globalIndex = batchIndex * BATCH_SIZE + i + 1;
+          Logger.progress(globalIndex, urls.length, batch[i]);
+          const result = await client.getVideoStats(batch[i]);
+          batchResults.push(result);
+
+          if (result.success) {
+            Logger.success(`Views: ${result.stats.playCount.toLocaleString()}`);
+          } else {
+            Logger.error(`Failed: ${result.error}`);
+          }
+          console.log('');
+
+          // Delay between requests (except last one in last batch)
+          if (!(batchIndex === batches.length - 1 && i === batch.length - 1)) {
+            await new Promise(resolve => setTimeout(resolve, DELAY_MS));
+          }
+        }
+
+        allResults.push(...batchResults);
+
+        // Save batch file if multiple batches
+        if (needsBatching) {
+          const batchOutput = path.join('output', `${inputBasename}-batch-${batchNumber}-${timestamp}.csv`);
+          await OutputFormatter.saveToFile(batchResults, batchOutput);
+          Logger.info(`Batch ${batchNumber} saved`);
+          console.log('');
         }
       }
 
-      // Output results
-      OutputFormatter.printResults(results);
-      await OutputFormatter.saveToFile(results, timestampedOutput);
+      // Output final results
+      OutputFormatter.printResults(allResults);
+
+      if (needsBatching) {
+        // Save merged file
+        const mergedOutput = path.join('output', `${inputBasename}-merged-${timestamp}.csv`);
+        await OutputFormatter.saveToFile(allResults, mergedOutput);
+        Logger.success(`All batches merged into: ${mergedOutput}`);
+      } else {
+        // Single file output
+        await OutputFormatter.saveToFile(allResults, timestampedOutput);
+      }
 
       Logger.success('Processing complete!');
     } catch (error) {
