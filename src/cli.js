@@ -57,8 +57,11 @@ program
       // Initialize API client
       const client = ClientFactory.create();
 
-      // Process URLs sequentially
+      // Process URLs sequentially with rate limiting
+      // Rate limit: 200 requests/min = 300ms minimum, using 350ms to be safe
+      const DELAY_MS = 350;
       const results = [];
+
       for (let i = 0; i < urls.length; i++) {
         Logger.progress(i + 1, urls.length, urls[i]);
         const result = await client.getVideoStats(urls[i]);
@@ -70,6 +73,11 @@ program
           Logger.error(`Failed: ${result.error}`);
         }
         console.log('');
+
+        // Delay between requests (except last one)
+        if (i < urls.length - 1) {
+          await new Promise(resolve => setTimeout(resolve, DELAY_MS));
+        }
       }
 
       // Output results
