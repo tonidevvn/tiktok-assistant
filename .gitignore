@@ -1,5 +1,6 @@
 node_modules/
 .env
-output/
+_input/
+_output/
 *.log
 .DS_Store

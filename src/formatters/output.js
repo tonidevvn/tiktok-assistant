@@ -3,6 +3,16 @@ import path from 'path';
 import { Logger } from '../utils/logger.js';
 
 export class OutputFormatter {
+  static formatTimestamp(isoString) {
+    const date = new Date(isoString);
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    const seconds = String(date.getSeconds()).padStart(2, '0');
+    return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+  }
   static printResults(results) {
     console.log('\n' + '='.repeat(60));
     console.log('RESULTS SUMMARY');
@@ -41,7 +51,7 @@ export class OutputFormatter {
     const rows = failed.map(result => [
       result.url,
       result.error ? `"${result.error.replace(/"/g, '""')}"` : '',
-      result.retrieveTime
+      this.formatTimestamp(result.retrieveTime)
     ]);
 
     const csvContent = [
@@ -78,7 +88,7 @@ export class OutputFormatter {
           result.stats.diggCount,
           result.stats.commentCount,
           result.stats.shareCount,
-          result.retrieveTime,
+          this.formatTimestamp(result.retrieveTime),
           'Success',
           ''
         ];
@@ -90,7 +100,7 @@ export class OutputFormatter {
           '',
           '',
           '',
-          result.retrieveTime,
+          this.formatTimestamp(result.retrieveTime),
           'Failed',
           result.error
         ];

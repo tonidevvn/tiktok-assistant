@@ -10,7 +10,12 @@
       "Bash(npm uninstall *)",
       "WebFetch(domain:www.tikliveapi.com)",
       "WebSearch",
-      "Bash(git init *)"
+      "Bash(git init *)",
+      "Bash(git add *)",
+      "Bash(git commit -m 'feat: add TikLiveAPI adapter implementation *)",
+      "Bash(git commit -m 'feat: add client factory for provider selection *)",
+      "Bash(git commit -m 'refactor: use client factory in CLI *)",
+      "Bash(git commit -m 'config: add API provider configuration *)"
     ]
   }
 }
