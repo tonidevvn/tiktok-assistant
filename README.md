@@ -41,30 +41,42 @@ TIKLIVEAPI_KEY=your_tikliveapi_key_here
 
 ## Usage
 
+Place input CSV files in `_input/` directory, output will be saved to `_output/` directory.
+
 ```bash
-node src/cli.js --input urls.csv --column url --output results.json
+node src/cli.js --input _input/your-file.csv --column urls
+
+eg
+node src/cli.js --input _input/link-air.csv --column urls
 ```
 
 ### Options
 
-- `-i, --input <file>` - Input CSV file path (required)
+- `-i, --input <file>` - Input CSV file path (required) - place files in `_input/` directory
 - `-c, --column <name>` - CSV column name containing URLs (default: "url")
-- `-o, --output <file>` - Output JSON file path (default: "output/results.json")
+- `-o, --output <file>` - Output file path without extension (default: "output/results") - files saved to `_output/`
 - `-r, --retries <number>` - Max retry attempts per URL (default: 3)
 
 ### Example
 
-**Input CSV (urls.csv):**
+**1. Place your CSV file in `_input/` directory:**
+
+`_input/link-air.csv`:
 ```csv
 url,label
 https://www.tiktok.com/@user/video/123456789,Video 1
 https://www.tiktok.com/@user/video/987654321,Video 2
 ```
 
-**Command:**
+**2. Run command:**
 ```bash
-node src/cli.js --input urls.csv --column url --output results.json
+node src/cli.js --input _input/link-air.csv --column url --output _output/results
 ```
+
+**3. Output files in `_output/` directory:**
+- `_output/results.json` - Full results with stats
+- `_output/results.csv` - CSV format with all data
+- `_output/results_failed.csv` - Failed URLs only (if any failures)
 
 **Output JSON structure:**
 ```json
@@ -139,12 +151,18 @@ Both providers return normalized output with the same structure:
 - `commentCount` - Comments
 - `shareCount` - Shares
 
-## Failed Cases Output
+## Output Files
 
-When URLs fail to process, a separate CSV file is automatically created:
-- Filename: `{output}_failed.csv`
-- Contains: URL, error message, timestamp
-- Only created when failures occur
+Three files are generated in `_output/` directory:
+
+1. **JSON file** (`{output}.json`) - Complete results with all stats and metadata
+2. **CSV file** (`{output}.csv`) - All URLs with stats in spreadsheet format
+3. **Failed CSV** (`{output}_failed.csv`) - Failed URLs only with error details (only created if failures occur)
+
+Example: `--output _output/results` creates:
+- `_output/results.json`
+- `_output/results.csv`
+- `_output/results_failed.csv` (if failures occur)
 
 ## License
 

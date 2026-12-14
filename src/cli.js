@@ -34,7 +34,7 @@ program
       } else {
         // Generate from input filename in output folder
         const inputBasename = path.basename(options.input, path.extname(options.input));
-        timestampedOutput = path.join('output', `${inputBasename}-updated-${timestamp}.csv`);
+        timestampedOutput = path.join('_output', `${inputBasename}-updated-${timestamp}.csv`);
       }
 
       Logger.info('Starting TikAPI Stats Crawler');

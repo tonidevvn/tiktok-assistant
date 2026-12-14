@@ -1,0 +1,11 @@
+services:
+  tiktok-checker:
+    build: .
+    container_name: tiktok-checker
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - TIKLIVEAPI_KEY=${TIKLIVEAPI_KEY}
+    env_file:
+      - .env

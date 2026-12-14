@@ -4,3 +4,4 @@ _input/
 _output/
 *.log
 .DS_Store
+.claude
