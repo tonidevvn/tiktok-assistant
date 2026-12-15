@@ -18,7 +18,9 @@
       "Bash(git commit -m 'config: add API provider configuration *)",
       "Bash(pnpm rebuild *)",
       "Bash(mkdir -p data)",
-      "Bash(npx @better-auth/cli migrate)"
+      "Bash(npx @better-auth/cli migrate)",
+      "Bash(pnpm install *)",
+      "Bash(docker-compose build *)"
     ]
   }
 }

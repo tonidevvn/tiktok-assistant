@@ -26,7 +26,7 @@ export const auth = betterAuth({
     },
   },
   callbacks: {
-    async session({ session, user }) {
+    async session({ session, user }: { session: { id: string }; user: { email?: string } }) {
       if (!user.email?.endsWith(ALLOWED_DOMAIN)) {
         throw new Error("Only @unomedia.vn emails allowed");
       }
