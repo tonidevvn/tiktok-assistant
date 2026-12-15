@@ -7,5 +7,11 @@ services:
       - "3000:3000"
     environment:
       - TIKLIVEAPI_KEY=${TIKLIVEAPI_KEY}
+      - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET}
     env_file:
       - .env
+    volumes:
+      - auth-data:/app/data
+
+volumes:
+  auth-data:

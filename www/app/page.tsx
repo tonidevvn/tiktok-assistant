@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { signOut, useSession } from '@/lib/auth-client';
 
 interface VideoStats {
   playCount: number;
@@ -25,6 +26,7 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [progress, setProgress] = useState({ current: 0, total: 0 });
+  const { data: session } = useSession();
 
   const handleCheck = async () => {
     setError('');
@@ -129,6 +131,28 @@ export default function Home() {
           <h1 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
             TikTok Video Stats Checker
           </h1>
+          <div className="ml-auto flex items-center gap-3">
+            {session?.user?.image ? (
+              <img
+                src={session.user.image}
+                alt={session.user.name || 'User'}
+                className="w-8 h-8 rounded-full"
+              />
+            ) : (
+              <div className="w-8 h-8 rounded-full bg-zinc-300 dark:bg-zinc-600 flex items-center justify-center text-sm font-medium text-zinc-600 dark:text-zinc-300">
+                {session?.user?.name?.[0]?.toUpperCase() || '?'}
+              </div>
+            )}
+            <button
+              onClick={() => signOut().then(() => window.location.href = '/login')}
+              className="p-2 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
+              title="Sign Out"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+              </svg>
+            </button>
+          </div>
         </div>
       </header>
 
