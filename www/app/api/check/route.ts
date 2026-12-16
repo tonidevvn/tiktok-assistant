@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 const TIKLIVEAPI_BASE_URL = 'https://api.tikliveapi.com';
-const DELAY_MS = 350;
+const BATCH_SIZE = 10;
+const BATCH_DELAY_MS = 3000;
 
 function formatTimestamp(isoString: string): string {
   const date = new Date(isoString);
@@ -101,25 +102,37 @@ export async function POST(request: NextRequest) {
           controller.enqueue(encoder.encode(`data: ${JSON.stringify(data)}\n\n`));
         };
 
-        for (let i = 0; i < urlList.length; i++) {
-          send({ type: 'progress', current: i, total });
+        for (let batchStart = 0; batchStart < urlList.length; batchStart += BATCH_SIZE) {
+          const batchEnd = Math.min(batchStart + BATCH_SIZE, urlList.length);
+          const batch = urlList.slice(batchStart, batchEnd);
 
-          const url = urlList[i];
-          let result: VideoResult;
+          send({ type: 'progress', current: batchStart, total });
 
-          if (cache.has(url)) {
-            result = { ...cache.get(url)!, retrieveTime: new Date().toISOString() };
-          } else {
-            result = await getVideoStats(url, apiKey);
-            cache.set(url, result);
+          const batchPromises = batch.map(async (url, idx) => {
+            const globalIdx = batchStart + idx;
+            let result: VideoResult;
 
-            if (i < urlList.length - 1) {
-              await new Promise(resolve => setTimeout(resolve, DELAY_MS));
+            if (cache.has(url)) {
+              result = { ...cache.get(url)!, retrieveTime: new Date().toISOString() };
+            } else {
+              result = await getVideoStats(url, apiKey);
+              cache.set(url, result);
             }
+
+            return { globalIdx, result };
+          });
+
+          const batchResults = await Promise.all(batchPromises);
+          batchResults.sort((a, b) => a.globalIdx - b.globalIdx);
+
+          for (const { result } of batchResults) {
+            results.push(result);
+            send({ type: 'result', data: result });
           }
 
-          results.push(result);
-          send({ type: 'result', data: result });
+          if (batchEnd < urlList.length) {
+            await new Promise(resolve => setTimeout(resolve, BATCH_DELAY_MS));
+          }
         }
 
         send({ type: 'progress', current: total, total });
