@@ -3,8 +3,8 @@ services:
     build: .
     container_name: tiktok-checker
     restart: unless-stopped
-    ports:
-      - "3000:3000"
+    expose:
+      - "3000"
     environment:
       - TIKLIVEAPI_KEY=${TIKLIVEAPI_KEY}
       - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET}
