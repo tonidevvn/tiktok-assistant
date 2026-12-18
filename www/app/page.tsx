@@ -193,7 +193,7 @@ export default function Home() {
   const failedCount = results.filter(r => !r.success).length;
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-900">
+    <div className="flex-1 flex flex-col bg-zinc-50 dark:bg-zinc-900">
       <header className="bg-white dark:bg-zinc-800 border-b border-zinc-200 dark:border-zinc-700 sticky top-0 z-10">
         <div className="max-w-6xl mx-auto px-8 py-4 flex items-center gap-4">
           <img
@@ -231,7 +231,7 @@ export default function Home() {
         </div>
       </header>
 
-      <div className="max-w-6xl mx-auto p-8">
+      <div className="flex-1 max-w-6xl mx-auto p-8 w-full">
 
         <div className="bg-white dark:bg-zinc-800 rounded-lg shadow-md p-6 mb-6">
           <div className="flex items-center justify-between mb-2">

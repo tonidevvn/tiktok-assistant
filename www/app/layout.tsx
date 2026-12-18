@@ -12,6 +12,14 @@ export const metadata: Metadata = {
   description: "Check TikTok video statistics including views, likes, comments, and shares. Bulk URL checking with CSV export.",
   keywords: ["TikTok", "video stats", "analytics", "social media", "UNO Media"],
   authors: [{ name: "UNO Media" }],
+  robots: {
+    index: false,
+    follow: false,
+    googleBot: {
+      index: false,
+      follow: false,
+    },
+  },
   openGraph: {
     title: "TikTok Video Stats Checker | UNO Media",
     description: "Check TikTok video statistics including views, likes, comments, and shares.",
